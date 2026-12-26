@@ -10,7 +10,7 @@
 #include "klocalizedcontext.h"
 
 #if KI18N_BUILD_DEPRECATED_SINCE(6, 8)
-#include <klocalizedstring.h>
+#include "klocalizedstring.h"
 
 #include "ki18n_logging.h"
 

@@ -14,11 +14,11 @@
 #include <QString>
 #include <QStringList>
 
-#include <kuitsetup.h>
+#include "kuitsetup.h"
 
 // enforce header to be parsed before redefining i18n* with preprocessor macros
 // depending on TRANSLATION_DOMAIN (see bottom of file)
-#include <klocalizedcontext.h>
+#include "klocalizedcontext.h"
 
 class KLocalizedStringPrivate;
 class KLazyLocalizedString;

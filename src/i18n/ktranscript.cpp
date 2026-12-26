@@ -7,8 +7,8 @@
 
 #include <config.h>
 
-#include <common_helpers_p.h>
-#include <ktranscript_p.h>
+#include "common_helpers_p.h"
+#include "ktranscript_p.h"
 
 #include <ktranscript_export.h>
 

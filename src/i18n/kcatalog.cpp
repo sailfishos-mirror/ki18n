@@ -7,7 +7,7 @@
 
 #include "config.h"
 
-#include <kcatalog_p.h>
+#include "kcatalog_p.h"
 
 #include "ki18n_logging.h"
 

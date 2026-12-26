@@ -10,10 +10,10 @@
 #include <QStack>
 #include <QXmlStreamReader>
 
-#include <klazylocalizedstring.h>
-#include <klocalizedstring.h>
-#include <kuitsetup.h>
-#include <kuitsetup_p.h>
+#include "klazylocalizedstring.h"
+#include "klocalizedstring.h"
+#include "kuitsetup.h"
+#include "kuitsetup_p.h"
 
 #include "ki18n_logging_kuit.h"
 
