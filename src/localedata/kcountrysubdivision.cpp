@@ -73,7 +73,7 @@ QString KCountrySubdivision::name() const
     auto cache = IsoCodesCache::instance();
     cache->loadIso3166_2();
     const auto it = std::lower_bound(cache->subdivisionNameMapBegin(), cache->subdivisionNameMapEnd(), d);
-    if (it != cache->subdivisionNameMapEnd() && (*it).key == d) {
+    if (it != cache->subdivisionNameMapEnd() && (*it).key() == d) {
         return i18nd("iso_3166-2", cache->subdivisionStringTableLookup((*it).value));
     }
     return {};
@@ -97,7 +97,7 @@ KCountrySubdivision KCountrySubdivision::parent() const
     cache->loadIso3166_2();
 
     const auto it = std::lower_bound(cache->subdivisionParentMapBegin(), cache->subdivisionParentMapEnd(), d);
-    if (it != cache->subdivisionParentMapEnd() && (*it).key == d) {
+    if (it != cache->subdivisionParentMapEnd() && (*it).key() == d) {
         s.d = (d & 0xffff0000) | (uint32_t)(*it).value;
     }
 
@@ -121,7 +121,7 @@ QList<const char *> KCountrySubdivision::timeZoneIds() const
     }
 
     const auto countryIt = std::lower_bound(TimezoneData::countryTimezoneMapBegin(), TimezoneData::countryTimezoneMapEnd(), uint16_t(d >> 16));
-    if (countryIt != TimezoneData::countryTimezoneMapEnd() && (*countryIt).key == (d >> 16)) {
+    if (countryIt != TimezoneData::countryTimezoneMapEnd() && (*countryIt).key() == (d >> 16)) {
         tzs.push_back(TimezoneData::ianaIdLookup((*countryIt).value));
     }
 
@@ -141,12 +141,12 @@ QList<KCountrySubdivision> KCountrySubdivision::subdivisions() const
     // that is sorted by country (due to the country being in the two most significant bytes of its key),
     // so we don't need to do a full sequential search here
     auto it = std::lower_bound(cache->subdivisionParentMapBegin(), cache->subdivisionParentMapEnd(), d >> 16, [](auto lhs, auto rhs) {
-        return (lhs.key >> 16) < rhs;
+        return (lhs.key() >> 16) < rhs;
     });
-    for (; it != cache->subdivisionParentMapEnd() && ((*it).key >> 16) == (d >> 16); ++it) {
+    for (; it != cache->subdivisionParentMapEnd() && ((*it).key() >> 16) == (d >> 16); ++it) {
         if ((*it).value == (d & 0xffff)) {
             KCountrySubdivision s;
-            s.d = (*it).key;
+            s.d = (*it).key();
             l.push_back(s);
         }
     }
@@ -164,7 +164,7 @@ static uint32_t validatedSubdivisionKey(uint32_t key)
     cache->loadIso3166_2();
 
     const auto it = std::lower_bound(cache->subdivisionNameMapBegin(), cache->subdivisionNameMapEnd(), key);
-    if (it != cache->subdivisionNameMapEnd() && (*it).key == key) {
+    if (it != cache->subdivisionNameMapEnd() && (*it).key() == key) {
         return key;
     }
     return 0;

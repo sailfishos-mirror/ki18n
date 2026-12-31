@@ -63,7 +63,7 @@ QString KCountry::alpha3() const
         return entry.value == d;
     });
     if (it != cache->countryAlpha3MapEnd()) {
-        uint16_t alpha3Key = (*it).key;
+        uint16_t alpha3Key = (*it).key();
         QString code(3, QLatin1Char('\0'));
         code[2] = QLatin1Char(IsoCodes::mapFromAlphaNumKey(alpha3Key));
         alpha3Key /= IsoCodes::AlphaNumKeyFactor;
@@ -84,7 +84,7 @@ QString KCountry::name() const
     auto cache = IsoCodesCache::instance();
     cache->loadIso3166_1();
     const auto it = std::lower_bound(cache->countryNameMapBegin(), cache->countryNameMapEnd(), d);
-    if (it != cache->countryNameMapEnd() && (*it).key == d) {
+    if (it != cache->countryNameMapEnd() && (*it).key() == d) {
         return i18nd("iso_3166-1", cache->countryStringTableLookup((*it).value));
     }
     return {};
@@ -122,7 +122,7 @@ QList<const char *> KCountry::timeZoneIds() const
     }
 
     const auto countryIt = std::lower_bound(TimezoneData::countryTimezoneMapBegin(), TimezoneData::countryTimezoneMapEnd(), d);
-    if (countryIt != TimezoneData::countryTimezoneMapEnd() && (*countryIt).key == d) {
+    if (countryIt != TimezoneData::countryTimezoneMapEnd() && (*countryIt).key() == d) {
         tzs.push_back(TimezoneData::ianaIdLookup((*countryIt).value));
         return tzs;
     }
@@ -130,9 +130,9 @@ QList<const char *> KCountry::timeZoneIds() const
     const auto [subdivBegin, subdivEnd] =
         std::equal_range(TimezoneData::subdivisionTimezoneMapBegin(), TimezoneData::subdivisionTimezoneMapEnd(), d, [](auto lhs, auto rhs) {
             if constexpr (std::is_same_v<decltype(lhs), uint16_t>)
-                return lhs < (rhs.key >> 16);
+                return lhs < (rhs.key() >> 16);
             else
-                return (lhs.key >> 16) < rhs;
+                return (lhs.key() >> 16) < rhs;
         });
     for (auto it = subdivBegin; it != subdivEnd; ++it) {
         const auto tzId = TimezoneData::ianaIdLookup((*it).value);
@@ -176,20 +176,20 @@ QList<KCountrySubdivision> KCountry::subdivisions() const
     // (which is sorted by country due to the country being in the two most significant bytes of its key),
     // and check the child->parent subdivision map for root elements
     auto it = std::lower_bound(cache->subdivisionNameMapBegin(), cache->subdivisionNameMapEnd(), d, [](auto lhs, auto rhs) {
-        return (lhs.key >> 16) < rhs;
+        return (lhs.key() >> 16) < rhs;
     });
 
     auto [parentBegin, parentEnd] = std::equal_range(cache->subdivisionParentMapBegin(), cache->subdivisionParentMapEnd(), d, [](auto lhs, auto rhs) {
         if constexpr (std::is_same_v<decltype(lhs), uint16_t>)
-            return lhs < (rhs.key >> 16);
+            return lhs < (rhs.key() >> 16);
         else
-            return (lhs.key >> 16) < rhs;
+            return (lhs.key() >> 16) < rhs;
     });
 
-    for (; it != cache->subdivisionNameMapEnd() && ((*it).key >> 16) == d; ++it) {
-        if (!std::binary_search(parentBegin, parentEnd, (*it).key)) {
+    for (; it != cache->subdivisionNameMapEnd() && ((*it).key() >> 16) == d; ++it) {
+        if (!std::binary_search(parentBegin, parentEnd, (*it).key())) {
             KCountrySubdivision s;
-            s.d = (*it).key;
+            s.d = (*it).key();
             l.push_back(s);
         }
     }
@@ -206,7 +206,7 @@ static uint16_t validatedAlpha2Key(uint16_t alpha2Key)
     auto cache = IsoCodesCache::instance();
     cache->loadIso3166_1();
     const auto it = std::lower_bound(cache->countryNameMapBegin(), cache->countryNameMapEnd(), alpha2Key);
-    if (it != cache->countryNameMapEnd() && (*it).key == alpha2Key) {
+    if (it != cache->countryNameMapEnd() && (*it).key() == alpha2Key) {
         return alpha2Key;
     }
     return 0;
@@ -238,7 +238,7 @@ static uint16_t alpha3Lookup(uint16_t alpha3Key)
     auto cache = IsoCodesCache::instance();
     cache->loadIso3166_1();
     const auto it = std::lower_bound(cache->countryAlpha3MapBegin(), cache->countryAlpha3MapEnd(), alpha3Key);
-    if (it != cache->countryAlpha3MapEnd() && (*it).key == alpha3Key) {
+    if (it != cache->countryAlpha3MapEnd() && (*it).key() == alpha3Key) {
         return (*it).value;
     }
     return 0;
@@ -362,10 +362,10 @@ KCountry KCountry::fromName(QStringView name)
         const auto normalizedCountry = normalizeCountryName(QString::fromUtf8(cache->countryStringTableLookup((*it).value)));
         if (normalizedName == normalizedCountry) {
             KCountry c;
-            c.d = (*it).key;
+            c.d = (*it).key();
             return c;
         }
-        checkSubstringMatch(normalizedName, normalizedCountry, (*it).key, substrMatch);
+        checkSubstringMatch(normalizedName, normalizedCountry, (*it).key(), substrMatch);
     }
 
     // check translated names
@@ -376,10 +376,10 @@ KCountry KCountry::fromName(QStringView name)
             const auto normalizedCountry = normalizeCountryName(catalog.translate(cache->countryStringTableLookup((*it).value)));
             if (normalizedName == normalizedCountry) {
                 KCountry c;
-                c.d = (*it).key;
+                c.d = (*it).key();
                 return c;
             }
-            checkSubstringMatch(normalizedName, normalizedCountry, (*it).key, substrMatch);
+            checkSubstringMatch(normalizedName, normalizedCountry, (*it).key(), substrMatch);
         }
     }
 
@@ -409,7 +409,7 @@ QList<KCountry> KCountry::allCountries()
     l.reserve(cache->countryCount());
     std::transform(cache->countryNameMapBegin(), cache->countryNameMapEnd(), std::back_inserter(l), [](auto entry) {
         KCountry c;
-        c.d = entry.key;
+        c.d = entry.key();
         return c;
     });
     return l;

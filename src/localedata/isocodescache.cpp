@@ -22,8 +22,8 @@ using namespace Qt::Literals;
 
 // increment those when changing the format
 enum : uint32_t {
-    Iso3166_1CacheHeader = 0x4B493102,
-    Iso3166_2CacheHeader = 0x4B493201,
+    Iso3166_1CacheHeader = 0x4B493103,
+    Iso3166_2CacheHeader = 0x4B493202,
 };
 
 static QString isoCodesPath(QStringView file)
